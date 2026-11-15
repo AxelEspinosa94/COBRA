@@ -193,11 +193,16 @@ def cmd_ver(args):
     campos = [c for c in registro.campos(args.redefines) if not c.es_filler]
     columnas = [c.nombre for c in campos]
 
-    # Enteros DISPLAY con sus ceros a la izquierda, como los ve COBOL (07, no 7)
+    # Enteros DISPLAY con sus ceros a la izquierda, como los ve COBOL (07, no 7).
+    # Bytes no imprimibles (p. ej. un COMP-3 dentro de un PIC X) se muestran
+    # como '·' para no ensuciar la terminal.
     for f in filas:
         for c in campos:
             if c.tipo == cb.ZONED and c.escala == 0:
                 f[c.nombre] = format(f[c.nombre], "f").zfill(c.digitos)
+            elif c.tipo == cb.ALFANUMERICO:
+                f[c.nombre] = "".join(ch if ch.isprintable() and ch.isascii() else "·"
+                                      for ch in f[c.nombre])
 
     if args.csv:
         w = csv.DictWriter(sys.stdout, fieldnames=columnas, lineterminator="\n")

@@ -198,16 +198,21 @@ pytest tests/           # API tests
 
 ## Rejection codes
 
-These will be finalized in milestone **M2 - Núcleo batch**. Planned codes include:
+Rejected transactions are written to the rejections file (`RECHAZO.cpy`, 160 bytes): the original transaction byte for byte, plus a code, a description and the processing date.
 
-| Code | Reason |
-|------|--------|
-| `R01` | Account does not exist |
-| `R02` | Account is blocked or closed |
-| `R03` | Invalid amount (zero or negative) |
-| `R04` | Insufficient funds |
-| `R05` | Unrecognized transaction type |
-| `R06` | Invalid destination account, or same as source |
+| Code | Reason | Detected by |
+|------|--------|-------------|
+| `R01` | Source account does not exist | `VALTRAN` |
+| `R02` | Source account is blocked or closed | `VALTRAN` |
+| `R03` | Amount is zero, negative or not numeric | `VALTRAN` |
+| `R04` | Insufficient funds | `PROCTRAN` |
+| `R05` | Unrecognized transaction type | `VALTRAN` |
+| `R06` | Transfer: destination does not exist, is not active, or equals the source | `VALTRAN` |
+| `R07` | Invalid date or time | `VALTRAN` |
+
+**Precedence.** When a transaction breaks several rules, `VALTRAN` reports only the first one, in this order: `R01` → `R02` → `R05` → `R03` → `R06` → `R07`.
+
+**Why R04 is not validated up front.** Whether there are enough funds depends on the order in which transactions are applied (a deposit earlier in the day can cover a later withdrawal), so it is checked by `PROCTRAN` while posting.
 
 ---
 

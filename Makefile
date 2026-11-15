@@ -10,6 +10,8 @@
 #   make test-py      pruebas de Python (copybooks, codec, generador, interop)
 #   make datos        genera datos de prueba en data/entrada/ (semilla fija)
 #   make maestro      carga data/entrada/cuentas.dat al maestro indexado
+#   make validar      valida data/entrada/transacciones.dat contra el maestro
+#   make aplicar      aplica las transacciones válidas al maestro
 #   make clean        borra binarios y temporales
 #   make DEBUG=1      compila con chequeos en tiempo de ejecución (-debug -g)
 #
@@ -57,7 +59,10 @@ BIN_MOD     := $(addprefix $(BIN_DIR)/,$(addsuffix .so,$(MODULOS)))
 
 PROG ?= DEMO
 
-.PHONY: all info lint run test test-py datos maestro golden clean
+# Fecha de proceso de los datos de ejemplo y del batch
+FECHA_PROCESO ?= 20261107
+
+.PHONY: all info lint run test test-py datos maestro validar aplicar golden clean
 
 all: lint $(BIN_MOD) $(BIN_EXE)
 
@@ -114,13 +119,32 @@ test-py:
 # Datos de ejemplo reproducibles (misma semilla y fecha -> mismos bytes)
 datos:
 	python3 scripts/generar_datos.py generar --cuentas 100 --transacciones 1000 \
-		--semilla 42 --fecha-proceso 20261107 --csv
+		--semilla 42 --fecha-proceso $(FECHA_PROCESO) --csv
 
 # Carga inicial del maestro. RC 4 (hubo rechazos) no se trata como fallo.
 maestro: all
 	@mkdir -p data/salida
 	@DD_CUENTAS=data/entrada/cuentas.dat DD_MAESTRO=data/salida/maestro.idx \
 		./$(BIN_DIR)/CARGACTA; rc=$$?; [ $$rc -le 4 ] || exit $$rc
+
+# Paso 1 del batch. RC 4 (hubo rechazos) es normal y no se trata como fallo.
+validar: all
+	@mkdir -p data/salida
+	@COBRA_FECHA_PROCESO=$(FECHA_PROCESO) \
+		DD_MOVS=data/entrada/transacciones.dat \
+		DD_MAESTRO=data/salida/maestro.idx \
+		DD_VALIDAS=data/salida/validas.dat \
+		DD_RECHAZOS=data/salida/rechazos.dat \
+		./$(BIN_DIR)/VALTRAN; rc=$$?; [ $$rc -le 4 ] || exit $$rc
+
+# Paso 2 del batch. Agrega sus rechazos (R04) al archivo que dejó VALTRAN.
+aplicar: all
+	@COBRA_FECHA_PROCESO=$(FECHA_PROCESO) \
+		DD_VALIDAS=data/salida/validas.dat \
+		DD_MAESTRO=data/salida/maestro.idx \
+		DD_APLICADAS=data/salida/aplicadas.dat \
+		DD_RECHAZOS=data/salida/rechazos.dat \
+		./$(BIN_DIR)/PROCTRAN; rc=$$?; [ $$rc -le 4 ] || exit $$rc
 
 clean:
 	rm -f $(BIN_DIR)/* $(SRC_DIR)/*.c $(SRC_DIR)/*.c.* $(SRC_DIR)/*.i $(SRC_DIR)/*.lst
