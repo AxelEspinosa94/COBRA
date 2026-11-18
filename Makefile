@@ -12,6 +12,7 @@
 #   make maestro      carga data/entrada/cuentas.dat al maestro indexado
 #   make validar      valida data/entrada/transacciones.dat contra el maestro
 #   make aplicar      aplica las transacciones válidas al maestro
+#   make interes      abona el interés diario (actual/360) a cuentas de ahorro
 #   make clean        borra binarios y temporales
 #   make DEBUG=1      compila con chequeos en tiempo de ejecución (-debug -g)
 #
@@ -62,7 +63,7 @@ PROG ?= DEMO
 # Fecha de proceso de los datos de ejemplo y del batch
 FECHA_PROCESO ?= 20261107
 
-.PHONY: all info lint run test test-py datos maestro validar aplicar golden clean
+.PHONY: all info lint run test test-py datos maestro validar aplicar interes golden clean
 
 all: lint $(BIN_MOD) $(BIN_EXE)
 
@@ -145,6 +146,14 @@ aplicar: all
 		DD_APLICADAS=data/salida/aplicadas.dat \
 		DD_RECHAZOS=data/salida/rechazos.dat \
 		./$(BIN_DIR)/PROCTRAN; rc=$$?; [ $$rc -le 4 ] || exit $$rc
+
+# Paso 3 del batch. Agrega los abonos (tipo I) a APLICADAS para auditoría.
+# Ojo: correrlo dos veces el mismo día abona dos veces.
+interes: all
+	@COBRA_FECHA_PROCESO=$(FECHA_PROCESO) \
+		DD_MAESTRO=data/salida/maestro.idx \
+		DD_APLICADAS=data/salida/aplicadas.dat \
+		./$(BIN_DIR)/INTERES; rc=$$?; [ $$rc -le 4 ] || exit $$rc
 
 clean:
 	rm -f $(BIN_DIR)/* $(SRC_DIR)/*.c $(SRC_DIR)/*.c.* $(SRC_DIR)/*.i $(SRC_DIR)/*.lst

@@ -15,6 +15,10 @@
       *>
       *>   TRN-CTA-DESTINO solo aplica a transferencias; en los demás
       *>   tipos va en espacios.
+      *>
+      *>   TRN-INTERES ("I") lo genera solo el batch (programa INTERES)
+      *>   y queda FUERA de TRN-TIPO-VALIDO: un cliente no puede enviar
+      *>   una transacción de interés.
       *> ---------------------------------------------------------------
        01  REG-TRANSACCION.
            05  TRN-ID                  PIC X(12).
@@ -25,6 +29,7 @@
                88  TRN-TRANSFERENCIA           VALUE "T".
                88  TRN-COMISION                VALUE "C".
                88  TRN-TIPO-VALIDO             VALUE "D" "R" "T" "C".
+               88  TRN-INTERES                 VALUE "I".
            05  TRN-IMPORTE             PIC S9(11)V99 COMP-3.
            05  TRN-CTA-DESTINO         PIC X(10).
            05  TRN-FECHA-HORA          PIC 9(14).
