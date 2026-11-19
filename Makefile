@@ -10,9 +10,11 @@
 #   make test-py      pruebas de Python (copybooks, codec, generador, interop)
 #   make datos        genera datos de prueba en data/entrada/ (semilla fija)
 #   make maestro      carga data/entrada/cuentas.dat al maestro indexado
+#   make respaldo     copia el maestro a maestro_ini.idx (antes de validar)
 #   make validar      valida data/entrada/transacciones.dat contra el maestro
 #   make aplicar      aplica las transacciones válidas al maestro
 #   make interes      abona el interés diario (actual/360) a cuentas de ahorro
+#   make reporte      genera data/salida/cierre.txt (132 columnas)
 #   make clean        borra binarios y temporales
 #   make DEBUG=1      compila con chequeos en tiempo de ejecución (-debug -g)
 #
@@ -63,7 +65,7 @@ PROG ?= DEMO
 # Fecha de proceso de los datos de ejemplo y del batch
 FECHA_PROCESO ?= 20261107
 
-.PHONY: all info lint run test test-py datos maestro validar aplicar interes golden clean
+.PHONY: all info lint run test test-py datos maestro respaldo validar aplicar interes reporte golden clean
 
 all: lint $(BIN_MOD) $(BIN_EXE)
 
@@ -154,6 +156,20 @@ interes: all
 		DD_MAESTRO=data/salida/maestro.idx \
 		DD_APLICADAS=data/salida/aplicadas.dat \
 		./$(BIN_DIR)/INTERES; rc=$$?; [ $$rc -le 4 ] || exit $$rc
+
+# Foto del maestro antes del batch: REPCIERRE la usa como saldo inicial
+respaldo:
+	cp data/salida/maestro.idx data/salida/maestro_ini.idx
+
+# Paso 4 del batch. RC 16 = hay cuentas que no cuadran.
+reporte: all
+	@COBRA_FECHA_PROCESO=$(FECHA_PROCESO) \
+		DD_MAESTROINI=data/salida/maestro_ini.idx \
+		DD_MAESTRO=data/salida/maestro.idx \
+		DD_APLICADAS=data/salida/aplicadas.dat \
+		DD_RECHAZOS=data/salida/rechazos.dat \
+		DD_REPORTE=data/salida/cierre.txt \
+		./$(BIN_DIR)/REPCIERRE
 
 clean:
 	rm -f $(BIN_DIR)/* $(SRC_DIR)/*.c $(SRC_DIR)/*.c.* $(SRC_DIR)/*.i $(SRC_DIR)/*.lst
