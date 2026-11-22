@@ -15,6 +15,8 @@
 #   make aplicar      aplica las transacciones válidas al maestro
 #   make interes      abona el interés diario (actual/360) a cuentas de ahorro
 #   make reporte      genera data/salida/cierre.txt (132 columnas)
+#   make batch        batch diario completo con respaldo y bitácora
+#                     (data/salida/AAAAMMDD/). Requiere make maestro.
 #   make clean        borra binarios y temporales
 #   make DEBUG=1      compila con chequeos en tiempo de ejecución (-debug -g)
 #
@@ -65,7 +67,7 @@ PROG ?= DEMO
 # Fecha de proceso de los datos de ejemplo y del batch
 FECHA_PROCESO ?= 20261107
 
-.PHONY: all info lint run test test-py datos maestro respaldo validar aplicar interes reporte golden clean
+.PHONY: all info lint run test test-py datos maestro respaldo validar aplicar interes reporte batch golden clean
 
 all: lint $(BIN_MOD) $(BIN_EXE)
 
@@ -170,6 +172,12 @@ reporte: all
 		DD_RECHAZOS=data/salida/rechazos.dat \
 		DD_REPORTE=data/salida/cierre.txt \
 		./$(BIN_DIR)/REPCIERRE
+
+# Batch diario completo. RC 4 (hubo rechazos) es un día cerrado normal.
+# Para reprocesar la misma fecha: make batch FORZAR=1
+batch: all
+	@scripts/batch_diario.sh -f $(FECHA_PROCESO) $(if $(FORZAR),-F); \
+		rc=$$?; [ $$rc -le 4 ] || exit $$rc
 
 clean:
 	rm -f $(BIN_DIR)/* $(SRC_DIR)/*.c $(SRC_DIR)/*.c.* $(SRC_DIR)/*.i $(SRC_DIR)/*.lst
