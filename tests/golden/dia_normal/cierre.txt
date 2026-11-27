@@ -1,0 +1,67 @@
+COBRA - BANCO DEMO                                    REPORTE DE CIERRE DIARIO                                          PAGINA:    1
+FECHA DE PROCESO: 2026-11-07                                                                                               REPCIERRE
+====================================================================================================================================
+CUENTA     TITULAR                        SALDO INICIAL              MOVIMIENTOS                INTERESES              SALDO FINAL
+====================================================================================================================================
+
+TIPO DE CUENTA: AHORRO
+0127978095 RICARDO GUTIERREZ MO               54,830.19                19,229.01-                    3.37                35,604.55
+0939042956 JOSE LOPEZ GONZALEZ                39,995.50                21,864.58                    15.40                61,875.48
+1181241944 PEDRO MENDOZA MARTIN              158,744.57                36,946.17                    40.55               195,731.29
+2479708608 ANA GARCIA GUTIERREZ               15,239.39                14,741.82                     4.34                29,985.55
+3466589568 LUCIA LOPEZ GARCIA                182,053.40                 3,039.90-                   15.46               179,028.96
+4693307666 CARLOS GUTIERREZ SAN               17,748.27                60,597.35                    18.41                78,364.03
+4710360984 JOSE FLORES MARTINEZ               59,501.16                26,990.35-                    7.99                32,518.80
+5241752545 LUCIA CRUZ MENDOZA                152,242.55                     0.00                     0.00               152,242.55
+5756332151 FRANCISCO PEREZ RAMI              218,108.26                 2,839.82                    38.85               220,986.93
+6635473143 LUIS REYES HERNANDEZ              242,972.02                22,395.21-                   60.05               220,636.86
+6825844141 PAOLA HERNANDEZ RUIZ              122,151.43                41,496.35-                    7.03                80,662.11
+6887950852 RICARDO GOMEZ VAZQUE              116,756.17                13,909.51                    34.34               130,700.02
+7429141457 DANIELA GONZALEZ VAZ               69,636.29                11,564.08-                    7.34                58,079.55
+7934927892 ANDREA GUTIERREZ JIM              196,154.86               106,398.22                    51.77               302,604.85
+8703905716 XIMENA RUIZ REYES                  62,853.53                60,361.85-                    0.53                 2,492.21
+8963334019 ANDREA ORTIZ FLORES               163,859.67                     0.00                     0.00               163,859.67
+                                 -----------------------  -----------------------  -----------------------  -----------------------
+SUBTOTAL AHORRO (16)                       1,872,847.26                72,220.72                   305.43             1,945,373.41
+
+TIPO DE CUENTA: CHEQUES
+0667779377 ANA ORTIZ CRUZ                    248,787.34                     0.00                     0.00               248,787.34
+0958682847 XIMENA RAMIREZ MENDO              139,237.44                89,824.71-                    0.00                49,412.73
+1445662586 PAOLA REYES LOPEZ                  56,174.33                   420.41-                    0.00                55,753.92
+1625792788 CARLOS PEREZ VAZQUEZ              120,339.60                     0.00                     0.00               120,339.60
+1812140442 FERNANDA RAMIREZ GON              186,247.25                14,199.56-                    0.00               172,047.69
+2303082118 FRANCISCO LOPEZ GARC              249,820.62                26,825.98-                    0.00               222,994.64
+2746317214 CARLOS PENA CRUZ                  213,829.43                40,848.84                     0.00               254,678.27
+3163119786 JOSE SANCHEZ GARCIA               100,291.20                 4,575.30-                    0.00                95,715.90
+3460967358 MIGUEL SANCHEZ GARCI              219,502.40                     0.00                     0.00               219,502.40
+6665963762 LUIS MORALES HERNAND               66,300.76                     0.00                     0.00                66,300.76
+7293453179 ALEJANDRO MARTINEZ P              191,458.61                97,497.06-                    0.00                93,961.55
+7995970242 RICARDO ORTIZ CASTIL              165,467.83                23,718.27                     0.00               189,186.10
+8697354962 DANIELA MENDOZA GOME               92,545.24                38,659.49-                    0.00                53,885.75
+9443935786 JUAN AGUILAR DIAZ                 192,149.68                11,356.44                     0.00               203,506.12
+                                 -----------------------  -----------------------  -----------------------  -----------------------
+SUBTOTAL CHEQUES (14)                      2,242,151.73               196,078.96-                    0.00             2,046,072.77
+
+====================================================================================================================================
+TOTAL GENERAL (30)                         4,114,998.99               123,858.24-                  305.43             3,991,446.18
+====================================================================================================================================
+
+RESUMEN DE RECHAZOS
+  CODIGO   MOTIVO                               CANTIDAD                 IMPORTE
+  R01    CUENTA ORIGEN INEXISTENTE                     6               65,353.30
+  R02    CUENTA ORIGEN BLOQUEADA O CERRADA             1               29,636.79
+  R03    IMPORTE INVALIDO                              6                1,952.88-
+  R04    SALDO INSUFICIENTE                            5              461,705.73
+  R05    TIPO DE TRANSACCION NO RECONOCIDO             2               43,960.97
+  R06    CUENTA DESTINO INVALIDA                      11              818,412.32
+  R07    FECHA U HORA INVALIDA                         7               37,585.88
+  TOTAL                                               38            1,454,702.11
+
+CUADRE: OK  (saldo inicial + movimientos + intereses = saldo final)
+
+COBRA - BANCO DEMO                                    REPORTE DE CIERRE DIARIO                                          PAGINA:    2
+FECHA DE PROCESO: 2026-11-07                                                                                               REPCIERRE
+====================================================================================================================================
+CUENTA     TITULAR                        SALDO INICIAL              MOVIMIENTOS                INTERESES              SALDO FINAL
+====================================================================================================================================
+Movimientos aplicados: 212             Abonos de interes: 14

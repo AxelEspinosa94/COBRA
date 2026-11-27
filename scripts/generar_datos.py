@@ -191,6 +191,33 @@ def cmd_ver(args):
     if args.limite:
         filas = filas[: args.limite]
     campos = [c for c in registro.campos(args.redefines) if not c.es_filler]
+
+    # --expandir CAMPO=COPYBOOK: un PIC X que guarda otro registro completo
+    # (p. ej. RCH-TRANSACCION) se decodifica con el layout de ese copybook.
+    if args.expandir:
+        crudo = Path(args.archivo).read_bytes()
+        for spec in args.expandir:
+            nombre, _, cpy = spec.partition("=")
+            try:
+                contenedor = registro.campo(nombre.upper())
+            except KeyError:
+                sys.exit(f"error: {registro.nombre} no tiene el campo {nombre}")
+            interno = registro_de(cpy)
+            if interno.longitud != contenedor.longitud:
+                sys.exit(f"error: {contenedor.nombre} mide {contenedor.longitud} bytes "
+                         f"y {interno.nombre} mide {interno.longitud}")
+            hijos = [c for c in interno.campos(args.redefines) if not c.es_filler]
+            for i, f in enumerate(filas):
+                base = i * registro.longitud + contenedor.offset
+                del f[contenedor.nombre]
+                for h in hijos:
+                    datos = crudo[base + h.offset : base + h.offset + h.longitud]
+                    try:
+                        f[h.nombre] = codec.decodificar_campo(h, datos)
+                    except codec.ValorInvalido:
+                        f[h.nombre] = "<invalido:" + datos.hex().upper() + ">"
+            pos = campos.index(contenedor)
+            campos[pos : pos + 1] = hijos
     columnas = [c.nombre for c in campos]
 
     # Enteros DISPLAY con sus ceros a la izquierda, como los ve COBOL (07, no 7).
@@ -198,7 +225,7 @@ def cmd_ver(args):
     # como '·' para no ensuciar la terminal.
     for f in filas:
         for c in campos:
-            if c.tipo == cb.ZONED and c.escala == 0:
+            if c.tipo == cb.ZONED and c.escala == 0 and isinstance(f[c.nombre], Decimal):
                 f[c.nombre] = format(f[c.nombre], "f").zfill(c.digitos)
             elif c.tipo == cb.ALFANUMERICO:
                 f[c.nombre] = "".join(ch if ch.isprintable() and ch.isascii() else "·"
@@ -252,6 +279,9 @@ def main(argv=None):
     v.add_argument("-n", "--limite", type=int, help="muestra solo los primeros N registros")
     v.add_argument("--csv", action="store_true", help="salida en CSV")
     v.add_argument("--redefines", action="store_true", help="incluye también las vistas REDEFINES")
+    v.add_argument("--expandir", action="append", metavar="CAMPO=COPYBOOK",
+                   help="decodifica un campo PIC X que contiene otro registro "
+                        "(p. ej. RCH-TRANSACCION=TRANSACCION); se puede repetir")
     v.set_defaults(func=cmd_ver)
 
     args = p.parse_args(argv)

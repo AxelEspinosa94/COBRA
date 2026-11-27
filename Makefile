@@ -5,8 +5,11 @@
 #   make info         muestra qué se detectó como ejecutable y como módulo
 #   make lint         revisa el formato fijo de .cbl y .cpy
 #   make run PROG=X   ejecuta bin/X        (default: DEMO)
-#   make test         compara la salida de cada programa con tests/golden/
-#   make golden PROG=X  guarda la salida actual de X como esperada
+#   make test         golden de programas (tests/golden/*.out) y del batch
+#                     completo por escenario (tests/fixtures/<escenario>/)
+#   make test ESCENARIO=x       solo ese escenario del batch
+#   make golden PROG=X          guarda la salida actual de X como esperada
+#   make golden-batch [ESCENARIO=x]  regenera los golden del batch
 #   make test-py      pruebas de Python (copybooks, codec, generador, interop)
 #   make datos        genera datos de prueba en data/entrada/ (semilla fija)
 #   make maestro      carga data/entrada/cuentas.dat al maestro indexado
@@ -67,7 +70,7 @@ PROG ?= DEMO
 # Fecha de proceso de los datos de ejemplo y del batch
 FECHA_PROCESO ?= 20261107
 
-.PHONY: all info lint run test test-py datos maestro respaldo validar aplicar interes reporte batch golden clean
+.PHONY: all info lint run test test-py datos maestro respaldo validar aplicar interes reporte batch golden golden-batch clean
 
 all: lint $(BIN_MOD) $(BIN_EXE)
 
@@ -110,6 +113,13 @@ test: all
 	  fi; \
 	done; \
 	[ $$fallas -eq 0 ] || { echo "test: $$fallas prueba(s) fallaron"; exit 1; }
+	@echo "Batch (golden por escenario):"
+	@scripts/golden.sh verificar $(ESCENARIO)
+
+# Regenera los golden del batch. Revisa 'git diff tests/golden' antes de
+# commitear: lo que quede ahí es "la verdad".
+golden-batch: all
+	@scripts/golden.sh actualizar $(ESCENARIO)
 
 # Genera o actualiza la salida esperada de un programa: make golden PROG=X
 # Revisa el resultado antes de hacer commit: lo que quede aquí es "la verdad".
