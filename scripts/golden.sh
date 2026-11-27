@@ -82,7 +82,7 @@ correr() {
     "$BIN/CARGACTA" >"$tmp/cargacta.out" 2>&1
   local rc_carga=$?
 
-  "$RAIZ/scripts/batch_diario.sh" -f "$fecha" -t "$tmp/trn.dat" -d "$tmp/datos" -b "$BIN" \
+  bash "$RAIZ/scripts/batch_diario.sh" -f "$fecha" -t "$tmp/trn.dat" -d "$tmp/datos" -b "$BIN" \
     >"$tmp/batch.out" 2>&1
   local rc_batch=$?
 

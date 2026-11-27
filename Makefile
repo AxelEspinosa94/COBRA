@@ -114,12 +114,12 @@ test: all
 	done; \
 	[ $$fallas -eq 0 ] || { echo "test: $$fallas prueba(s) fallaron"; exit 1; }
 	@echo "Batch (golden por escenario):"
-	@scripts/golden.sh verificar $(ESCENARIO)
+	@bash scripts/golden.sh verificar $(ESCENARIO)
 
 # Regenera los golden del batch. Revisa 'git diff tests/golden' antes de
 # commitear: lo que quede ahí es "la verdad".
 golden-batch: all
-	@scripts/golden.sh actualizar $(ESCENARIO)
+	@bash scripts/golden.sh actualizar $(ESCENARIO)
 
 # Genera o actualiza la salida esperada de un programa: make golden PROG=X
 # Revisa el resultado antes de hacer commit: lo que quede aquí es "la verdad".
@@ -186,7 +186,7 @@ reporte: all
 # Batch diario completo. RC 4 (hubo rechazos) es un día cerrado normal.
 # Para reprocesar la misma fecha: make batch FORZAR=1
 batch: all
-	@scripts/batch_diario.sh -f $(FECHA_PROCESO) $(if $(FORZAR),-F); \
+	@bash scripts/batch_diario.sh -f $(FECHA_PROCESO) $(if $(FORZAR),-F); \
 		rc=$$?; [ $$rc -le 4 ] || exit $$rc
 
 clean:

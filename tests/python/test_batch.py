@@ -86,7 +86,7 @@ def entorno(binarios, tmp_path):
 
 
 def batch(e, *extra, bin_dir=None):
-    cmd = [str(SCRIPT), "-f", FECHA, "-t", str(e["trn"]), "-d", str(e["datos"]),
+    cmd = ["bash", str(SCRIPT), "-f", FECHA, "-t", str(e["trn"]), "-d", str(e["datos"]),
            "-b", str(bin_dir or e["bin"]), *extra]
     return subprocess.run(cmd, capture_output=True, text=True)
 
@@ -216,7 +216,7 @@ def test_configuracion_incompleta_no_toca_nada(entorno, tmp_path, quitar, mensaj
 
 
 def test_fecha_invalida(entorno):
-    r = subprocess.run([str(SCRIPT), "-f", "20261340", "-d", str(entorno["datos"])],
+    r = subprocess.run(["bash", str(SCRIPT), "-f", "20261340", "-d", str(entorno["datos"])],
                        capture_output=True, text=True)
     assert r.returncode == 12
     assert "fecha de proceso inválida" in r.stdout
