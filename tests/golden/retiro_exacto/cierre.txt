@@ -1,0 +1,31 @@
+COBRA - BANCO DEMO                                    REPORTE DE CIERRE DIARIO                                          PAGINA:    1
+FECHA DE PROCESO: 2026-11-07                                                                                               REPCIERRE
+====================================================================================================================================
+CUENTA     TITULAR                        SALDO INICIAL              MOVIMIENTOS                INTERESES              SALDO FINAL
+====================================================================================================================================
+
+TIPO DE CUENTA: CHEQUES
+0000000001 RETIRO EXACTO                       1,000.00                 1,000.00-                    0.00                     0.00
+0000000002 TRANSFIERE EXACTO                     500.00                   500.00-                    0.00                     0.00
+0000000003 COMISION EXACTA                        35.00                    35.00-                    0.00                     0.00
+0000000004 DESTINO                               200.00                   500.00                     0.00                   700.00
+                                 -----------------------  -----------------------  -----------------------  -----------------------
+SUBTOTAL CHEQUES (4)                           1,735.00                 1,035.00-                    0.00                   700.00
+
+====================================================================================================================================
+TOTAL GENERAL (4)                              1,735.00                 1,035.00-                    0.00                   700.00
+====================================================================================================================================
+
+RESUMEN DE RECHAZOS
+  CODIGO   MOTIVO                               CANTIDAD                 IMPORTE
+  R01    CUENTA ORIGEN INEXISTENTE                     0                    0.00
+  R02    CUENTA ORIGEN BLOQUEADA O CERRADA             0                    0.00
+  R03    IMPORTE INVALIDO                              0                    0.00
+  R04    SALDO INSUFICIENTE                            3                   35.02
+  R05    TIPO DE TRANSACCION NO RECONOCIDO             0                    0.00
+  R06    CUENTA DESTINO INVALIDA                       0                    0.00
+  R07    FECHA U HORA INVALIDA                         0                    0.00
+  TOTAL                                                3                   35.02
+
+CUADRE: OK  (saldo inicial + movimientos + intereses = saldo final)
+Movimientos aplicados: 5               Abonos de interes: 0
