@@ -253,6 +253,15 @@ docker compose up
 
 Interactive documentation will be available at `http://localhost:8000/docs`.
 
+
+### Account query
+
+To make a query to maestro from the API it has been created the file `CONSCTA.cbl` which will look up for account number and will return a single line if the account exists.
+
+```bash
+make consulta CUENTA=XXXXXX
+```
+
 ### Tests
 
 ```bash
@@ -300,7 +309,7 @@ Rejected transactions are written to the rejections file (`RECHAZO.cpy`, 160 byt
 
 - [x] **M1 - Setup:** structure, Makefile and CI
 - [x] **M2 - Batch core:** copybooks, initial load, validation, posting, interest, report and orchestrator
-- [ ] **M3 - Batch tests:** golden-file regression and edge cases
+- [X] **M3 - Batch tests:** golden-file regression and edge cases
 - [ ] **M4 - API layer:** FastAPI, account lookup subprogram and Docker
 - [ ] **M5 - Documentation:** demo and design decisions
 
