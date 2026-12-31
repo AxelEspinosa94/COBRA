@@ -128,20 +128,6 @@ def test_path_invalido():
     assert r.status_code == 422 and r.json()["detalle"][0]["campo"] == "numero"
 
 
-@pytest.mark.parametrize("metodo,ruta,cuerpo", [
-    ("get", "/cuentas/0000012345", None),
-    ("post", "/transacciones", {"cuenta": "0000012345", "tipo": "DEPOSITO", "importe": "1"}),
-    ("get", "/transacciones/A26110700001", None),
-    ("post", "/batch/ejecutar", None),
-    ("get", "/batch/ultimo-reporte", None),
-    ("get", "/health", None),
-])
-def test_endpoints_declarados_responden_501(metodo, ruta, cuerpo):
-    r = getattr(cliente, metodo)(ruta, json=cuerpo) if cuerpo else getattr(cliente, metodo)(ruta)
-    assert r.status_code == 501
-    assert r.json()["codigo"] == "NO_IMPLEMENTADO"
-
-
 def test_openapi_documenta_errores():
     rutas = cliente.get("/openapi.json").json()["paths"]
     assert set(rutas) == {"/cuentas/{numero}", "/transacciones", "/transacciones/{id}",

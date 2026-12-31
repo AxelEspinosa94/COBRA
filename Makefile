@@ -19,6 +19,7 @@
 #   make interes      abona el interés diario (actual/360) a cuentas de ahorro
 #   make reporte      genera data/salida/cierre.txt (132 columnas)
 #   make consulta CUENTA=X  consulta una cuenta del maestro (CONSCTA)
+#   make api          levanta la API en http://localhost:8000 (docs en /docs)
 #   make batch        batch diario completo con respaldo y bitácora
 #                     (data/salida/AAAAMMDD/). Requiere make maestro.
 #   make clean        borra binarios y temporales
@@ -71,7 +72,7 @@ PROG ?= DEMO
 # Fecha de proceso de los datos de ejemplo y del batch
 FECHA_PROCESO ?= 20261107
 
-.PHONY: all info lint run test test-py datos maestro respaldo validar aplicar interes reporte batch consulta golden golden-batch clean
+.PHONY: all info lint run test test-py datos maestro respaldo validar aplicar interes reporte batch consulta api golden golden-batch clean
 
 all: lint $(BIN_MOD) $(BIN_EXE)
 
@@ -188,6 +189,10 @@ reporte: all
 #   numero|tipo|estatus|saldo|tasa|fecha|titular
 consulta: all
 	@DD_MAESTRO=data/salida/maestro.idx ./$(BIN_DIR)/CONSCTA $(CUENTA)
+
+# API REST sobre el núcleo COBOL (requiere: pip install -r api/requirements.txt)
+api: all
+	uvicorn api.main:app --reload
 
 # Batch diario completo. RC 4 (hubo rechazos) es un día cerrado normal.
 # Para reprocesar la misma fecha: make batch FORZAR=1

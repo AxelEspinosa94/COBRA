@@ -4,9 +4,8 @@ REST layer over the COBOL batch core. This document is the contract; the
 running service also publishes it as OpenAPI at `/docs` and `/openapi.json`
 (`uvicorn api.main:app --reload`).
 
-> **Status:** contract defined (M4, ticket 1). Every endpoint is declared with
-> its models and errors but answers `501 NO_IMPLEMENTADO` until the service
-> ticket is done.
+> **Status:** implemented (M4). Run it with `make api` or
+> `uvicorn api.main:app --reload`, after `make` and `make maestro`.
 
 ---
 
@@ -24,6 +23,7 @@ running service also publishes it as OpenAPI at `/docs` and `/openapi.json`
 4. [Errors](#4-errors)
 5. [COBOL ↔ API mapping](#5-cobol--api-mapping)
 6. [Transaction lifecycle](#6-transaction-lifecycle)
+7. [Running the service](#7-running-the-service)
 
 ---
 
@@ -282,3 +282,65 @@ stateDiagram-v2
     APLICADA --> [*]
     RECHAZADA --> [*]
 ```
+
+---
+
+## 7. Running the service
+
+### Configuration
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `COBRA_RAIZ` | repo root | Where `scripts/` and `copybooks/` live |
+| `COBRA_BIN` | `$COBRA_RAIZ/bin` | Compiled COBOL programs |
+| `COBRA_DATOS` | `$COBRA_RAIZ/data/salida` | Master file, queue and daily outputs |
+| `COBRA_TIMEOUT_CONSULTA` | `5` | Seconds allowed for `CONSCTA` |
+| `COBRA_TIMEOUT_BATCH` | `600` | Seconds allowed for the whole batch |
+
+### Files on disk
+
+```
+data/salida/
+├── maestro.idx            account master (state after the last batch)
+├── pendientes.dat         transactions queued by POST /transacciones
+├── lotes/AAAAMMDD.dat     queue handed to a running batch
+└── AAAAMMDD/              one folder per processed date
+    ├── maestro_ini.idx    backup taken before the batch
+    ├── aplicadas.dat      applied transactions (+ interest credits)
+    ├── rechazos.dat       rejected transactions with their R-code
+    ├── lote_api.dat       the API transactions of that batch (audit)
+    ├── cierre.txt         end-of-day report
+    └── batch.log          orchestrator log
+```
+
+Queue records are written with the same copybook (`TRANSACCION.cpy`) that
+`VALTRAN` reads, through the `scripts/cobra_data` codec.
+
+### Concurrency
+
+- **Batch:** the API takes its own lock (`.api-batch.lock`) before touching the
+  queue, and also checks the orchestrator's lock (`.batch.lock`), so a batch
+  started from the terminal is respected too. Either one held → `409 BATCH_EN_EJECUCION`.
+- **Transactions posted during a batch** go to a fresh queue and wait for the next run.
+- **If a batch aborts or times out**, its queue goes back to `pendientes.dat`.
+  On a timeout the whole process group is killed; the next run detects the
+  incomplete day and restores the master from its backup.
+- **Account lookups during a batch** read that day's backup (`maestro_ini.idx`),
+  which is exactly the state at the previous close. The live master may be half
+  processed, and `CONSCTA` has no read lock.
+
+### Logs
+
+One JSON object per line on stderr, logger `cobra.api`:
+
+```json
+{"ts": "2026-12-30T05:10:21.270+00:00", "nivel": "INFO", "evento": "invocacion_cobol",
+ "programa": "CONSCTA", "args": ["0000012345"], "rc": 0, "duracion_ms": 3.4, "resultado": "ok"}
+```
+
+| `evento` | When |
+|----------|------|
+| `invocacion_cobol` | Every call to a COBOL program or the orchestrator: `programa`, `args`, `rc`, `duracion_ms`, `resultado` (`ok`, `rc_error`, `timeout`), and `stderr` when it failed |
+| `transaccion_registrada` | `POST /transacciones` accepted a transaction |
+| `error_api` | Any error response: `ruta`, `codigo`, `mensaje` |
+
